@@ -1,26 +1,979 @@
-@import "tailwindcss";
+/* 순수 CSS (Tailwind 미사용). 이 파일 전체가 실제로 적용되는 유일한 스타일시트입니다. */
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-floor: #0e0710;
+  --cabinet-red-1: #8a1330;
+  --cabinet-red-2: #4a0616;
+  --cabinet-red-3: #2a030d;
+  --gold: #ffd76a;
+  --gold-dark: #b8842a;
+  --screen-black: #0a0910;
+  --text-main: #fff3d6;
+  --neon-cyan: #00e5ff;
+  --neon-magenta: #ff2fd0;
+  --neon-red: #ff2957;
+  --neon-green: #39ff8f;
+  --cell: clamp(52px, 8.5vmin, 108px);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  height: 100%;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg-floor);
+  color: var(--text-main);
+  font-family: "Courier New", "SFMono-Regular", Consolas, Menlo, monospace;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+/* ============================================================
+   페이지 레이아웃
+   ============================================================ */
+
+.arcade-page {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 3vh, 32px) clamp(12px, 4vw, 32px);
+  background: radial-gradient(ellipse 90% 60% at 50% 8%, rgba(255, 215, 106, 0.08), transparent 60%),
+    radial-gradient(ellipse 100% 70% at 50% 100%, rgba(138, 19, 48, 0.25), transparent 65%),
+    var(--bg-floor);
+  touch-action: manipulation;
+}
+
+/* 공용 뒤로가기 버튼 (MACHINE / HUMAN 화면 공통) */
+
+.back-button {
+  position: fixed;
+  top: clamp(10px, 2vh, 20px);
+  left: clamp(10px, 2vw, 20px);
+  z-index: 50;
+  appearance: none;
+  cursor: pointer;
+  padding: clamp(6px, 1vh, 10px) clamp(12px, 1.6vw, 18px);
+  font-size: clamp(0.75rem, 1.4vw, 0.95rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-main);
+  background: rgba(10, 8, 14, 0.7);
+  border: 2px solid var(--gold-dark);
+  border-radius: 999px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+  transition: filter 0.12s ease, transform 0.12s ease;
+  touch-action: manipulation;
+}
+
+.back-button:hover:not(:disabled) {
+  filter: brightness(1.2);
+  border-color: var(--gold);
+}
+
+.back-button:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.back-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   모드 선택 화면
+   ============================================================ */
+
+.mode-select {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(28px, 5vh, 56px);
+  width: min(96vw, 1000px);
+}
+
+.mode-select-header {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.4vh, 14px);
+}
+
+.mode-select-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 4.6vw, 3rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  text-shadow:
+    0 0 8px rgba(255, 215, 106, 0.85),
+    0 0 26px rgba(255, 215, 106, 0.4);
+}
+
+.mode-select-subtitle {
+  margin: 0;
+  font-size: clamp(0.95rem, 2.2vw, 1.3rem);
+  color: var(--text-main);
+  opacity: 0.85;
+}
+
+.mode-select-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 3vw, 36px);
+  width: 100%;
+}
+
+.mode-card {
+  appearance: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.8vh, 18px);
+  padding: clamp(28px, 5vh, 56px) clamp(16px, 2.4vw, 28px);
+  min-height: clamp(220px, 34vh, 340px);
+  background: linear-gradient(180deg, var(--cabinet-red-1), var(--cabinet-red-3));
+  border: 3px solid var(--gold-dark);
+  border-radius: clamp(16px, 2vw, 26px);
+  color: var(--text-main);
+  box-shadow:
+    0 0 0 2px rgba(255, 215, 106, 0.2),
+    0 16px 40px rgba(0, 0, 0, 0.5),
+    inset 0 2px 0 rgba(255, 255, 255, 0.1);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  touch-action: manipulation;
+}
+
+.mode-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold);
+}
+
+.mode-card:active {
+  transform: translateY(0);
+}
+
+.mode-card-machine {
+  box-shadow:
+    0 0 0 2px rgba(0, 229, 255, 0.15),
+    0 16px 40px rgba(0, 0, 0, 0.5),
+    inset 0 2px 0 rgba(255, 255, 255, 0.1);
+}
+
+.mode-card-machine:hover {
+  border-color: var(--neon-cyan);
+  box-shadow:
+    0 0 24px rgba(0, 229, 255, 0.35),
+    0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+.mode-card-human {
+  box-shadow:
+    0 0 0 2px rgba(255, 47, 208, 0.15),
+    0 16px 40px rgba(0, 0, 0, 0.5),
+    inset 0 2px 0 rgba(255, 255, 255, 0.1);
+}
+
+.mode-card-human:hover {
+  border-color: var(--neon-magenta);
+  box-shadow:
+    0 0 24px rgba(255, 47, 208, 0.35),
+    0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+.mode-card-icon {
+  font-size: clamp(2.6rem, 7vw, 4.4rem);
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+}
+
+.mode-card-title {
+  font-size: clamp(1.4rem, 3.6vw, 2.2rem);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  text-shadow: 0 0 8px rgba(255, 215, 106, 0.6);
+}
+
+.mode-card-desc {
+  font-size: clamp(0.85rem, 1.8vw, 1.05rem);
+  text-align: center;
+  opacity: 0.85;
+}
+
+@media (max-width: 640px) {
+  .mode-select-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   HUMAN MODE 화면
+   ============================================================ */
+
+.human-mode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(16px, 2.6vh, 28px);
+  width: min(94vw, 720px);
+  padding: clamp(24px, 4vh, 44px) clamp(18px, 3vw, 34px);
+  text-align: center;
+  background: linear-gradient(180deg, #150a18, #05030a);
+  border: 3px solid var(--neon-magenta);
+  border-radius: clamp(16px, 2vw, 26px);
+  box-shadow:
+    0 0 0 2px rgba(255, 47, 208, 0.25),
+    0 0 40px rgba(255, 47, 208, 0.25),
+    0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+.human-mode-title {
+  margin: 0;
+  font-size: clamp(1.3rem, 4vw, 2.2rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-main);
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+}
+
+.human-mode-panel {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.4vh, 22px);
+  width: 100%;
+  padding: clamp(20px, 3.2vh, 32px) clamp(14px, 2.4vw, 24px);
+  background: rgba(255, 255, 255, 0.03);
+  border: 2px solid var(--gold-dark);
+  border-radius: 14px;
+}
+
+.human-mode-message {
+  margin: 0;
+  font-size: clamp(1rem, 2.6vw, 1.4rem);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--gold);
+  text-shadow: 0 0 6px rgba(255, 215, 106, 0.5);
+}
+
+.human-mode-cta {
+  margin: 0;
+  font-size: clamp(1.1rem, 3vw, 1.55rem);
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--neon-magenta);
+  text-shadow: 0 0 12px rgba(255, 47, 208, 0.8);
+  animation: bulb-flash-win 1.4s ease-in-out infinite;
+}
+
+.human-mode-instruction {
+  margin: 0;
+  font-size: clamp(0.85rem, 2vw, 1.1rem);
+  line-height: 1.6;
+  color: var(--text-main);
+  opacity: 0.9;
+}
+
+.human-mode-powered {
+  margin: 0;
+  font-size: clamp(1.1rem, 3vw, 1.7rem);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  text-shadow: 0 0 10px rgba(255, 215, 106, 0.8);
+}
+
+/* ============================================================
+   슬롯머신 캐비닛
+   ============================================================ */
+
+.slot-cabinet-frame {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: clamp(10px, 2vw, 22px);
+  width: min(94vw, 900px);
+}
+
+.cabinet-shell {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 1.6vh, 18px);
+  padding: clamp(14px, 2.2vh, 26px) clamp(14px, 2.4vw, 30px) clamp(20px, 3vh, 34px);
+  background: linear-gradient(180deg, var(--cabinet-red-1), var(--cabinet-red-2) 55%, var(--cabinet-red-3));
+  border: 4px solid var(--gold-dark);
+  border-radius: clamp(18px, 2.4vw, 30px);
+  box-shadow:
+    0 0 0 2px rgba(255, 215, 106, 0.35),
+    0 20px 60px rgba(0, 0, 0, 0.55),
+    inset 0 2px 0 rgba(255, 255, 255, 0.12);
+}
+
+.cabinet-shell-jackpot {
+  animation: cabinet-shake 0.4s ease-in-out 3;
+}
+
+@keyframes cabinet-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+/* 상단 아치: 장식 조명 줄 + 타이틀 마퀴 */
+
+.cabinet-arch {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 0.8vh, 8px);
+}
+
+.cabinet-lights {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.cabinet-bulb {
+  width: clamp(7px, 1.1vmin, 12px);
+  height: clamp(7px, 1.1vmin, 12px);
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 6px rgba(255, 215, 106, 0.9);
+  animation: bulb-twinkle 1.6s ease-in-out infinite;
+}
+
+@keyframes bulb-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+.cabinet-shell-jackpot .cabinet-bulb {
+  animation: bulb-flash-jackpot 0.35s ease-in-out infinite;
+  background: var(--neon-red);
+  box-shadow: 0 0 10px rgba(255, 41, 87, 1);
+}
+
+.cabinet-shell-win .cabinet-bulb,
+.cabinet-shell-bonus .cabinet-bulb {
+  animation: bulb-flash-win 0.7s ease-in-out infinite;
+}
+
+@keyframes bulb-flash-jackpot {
+  0%,
+  100% {
+    opacity: 0.4;
+    background: var(--gold);
+  }
+  50% {
+    opacity: 1;
+    background: var(--neon-red);
+  }
+}
+
+@keyframes bulb-flash-win {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.cabinet-marquee-title {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(6px, 1.2vh, 12px) clamp(10px, 2vw, 18px);
+  background: linear-gradient(180deg, #1a0a10, #050308);
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+  box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.7);
+  line-height: 1.15;
+}
+
+.cabinet-marquee-title span {
+  font-size: clamp(1.1rem, 3.4vw, 2rem);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  text-shadow:
+    0 0 6px rgba(255, 215, 106, 0.85),
+    0 0 20px rgba(255, 215, 106, 0.45);
+}
+
+/* 본체: 스크린 + 컨트롤 패널 + 스핀 버튼 + 프라이즈 패널 */
+
+.cabinet-body {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2vh, 22px);
+}
+
+.cabinet-screen-frame {
+  position: relative;
+  width: 100%;
+  padding: clamp(10px, 1.6vw, 18px);
+  background: linear-gradient(180deg, #2b2b34, #0c0c12);
+  border: 3px solid var(--gold-dark);
+  border-radius: 14px;
+  box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.7);
+}
+
+.reel-window {
+  position: relative;
+  display: flex;
+  gap: clamp(4px, 0.8vw, 10px);
+  height: calc(var(--cell) * 3);
+  padding: 0 clamp(4px, 0.8vw, 10px);
+  background: var(--screen-black);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.win-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 33.333%;
+  height: 33.333%;
+  background: linear-gradient(180deg, rgba(255, 215, 106, 0.16), rgba(255, 215, 106, 0.05));
+  border-top: 2px dashed rgba(255, 215, 106, 0.55);
+  border-bottom: 2px dashed rgba(255, 215, 106, 0.55);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.reel-viewport {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 15%, transparent 85%, rgba(0, 0, 0, 0.35));
+  border-left: 1px solid rgba(255, 215, 106, 0.15);
+  border-right: 1px solid rgba(255, 215, 106, 0.15);
+}
+
+.reel-stopped {
+  animation: reel-flash 0.4s ease-out;
+}
+
+@keyframes reel-flash {
+  0% {
+    background-color: rgba(255, 215, 106, 0.35);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.reel-strip {
+  display: flex;
+  flex-direction: column;
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.14, 0.7, 0.16, 1);
+  will-change: transform;
+}
+
+.reel-cell {
+  flex: 0 0 var(--cell);
+  height: var(--cell);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.reel-symbol-emoji {
+  font-size: calc(var(--cell) * 0.52);
+  line-height: 1;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
+}
+
+.reel-symbol-image {
+  width: calc(var(--cell) * 0.68);
+  height: calc(var(--cell) * 0.68);
+  object-fit: contain;
+}
+
+/* 하단 조작 패널: CREDIT / JACKPOT / COIN */
+
+.cabinet-control-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.6vw, 16px);
+  width: 100%;
+  padding: clamp(8px, 1.4vh, 14px) clamp(10px, 2vw, 18px);
+  background: linear-gradient(180deg, #1a1a20, #0a0a0e);
+  border: 2px solid var(--gold-dark);
+  border-radius: 10px;
+}
+
+.control-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px clamp(10px, 1.8vw, 16px);
+  background: var(--screen-black);
+  border: 1px solid rgba(255, 215, 106, 0.3);
+  border-radius: 6px;
+  min-width: clamp(52px, 8vw, 76px);
+}
+
+.control-readout-label {
+  font-size: clamp(0.55rem, 1.2vw, 0.7rem);
+  letter-spacing: 0.1em;
+  color: var(--gold-dark);
+}
+
+.control-readout-value {
+  font-size: clamp(1rem, 2.2vw, 1.4rem);
+  font-weight: 800;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 6px rgba(0, 229, 255, 0.7);
+}
+
+.control-jackpot-plate {
+  padding: clamp(6px, 1.4vh, 12px) clamp(14px, 2.6vw, 24px);
+  font-size: clamp(0.8rem, 1.8vw, 1.1rem);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #2a030d;
+  background: linear-gradient(180deg, var(--gold), #d69a2e);
+  border-radius: 999px;
+  box-shadow: 0 2px 0 #8a5c17, 0 0 10px rgba(255, 215, 106, 0.5);
+}
+
+/* 무료 재도전(FREE SPIN) 안내 배너 */
+
+.free-spin-banner {
+  width: min(100%, 320px);
+  padding: clamp(6px, 1.2vh, 10px) clamp(12px, 2vw, 18px);
+  font-size: clamp(0.75rem, 1.8vw, 0.95rem);
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.03em;
+  color: var(--gold);
+  background: rgba(255, 47, 208, 0.12);
+  border: 2px solid var(--neon-magenta);
+  border-radius: 999px;
+  box-shadow: 0 0 10px rgba(255, 47, 208, 0.35);
+  animation: flash-text 0.9s ease-in-out infinite;
+}
+
+/* SPIN 버튼 */
+
+.spin-button {
+  appearance: none;
+  border: none;
+  cursor: pointer;
+  width: min(100%, 320px);
+  padding: clamp(12px, 2vh, 18px) clamp(30px, 6vw, 60px);
+  font-size: clamp(1.2rem, 2.6vw, 1.7rem);
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #2a030d;
+  background: linear-gradient(180deg, var(--gold), #d69a2e);
+  border-radius: 999px;
+  box-shadow:
+    0 0 14px rgba(255, 215, 106, 0.65),
+    0 6px 0 #8a5c17;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.spin-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.spin-button-free {
+  background: linear-gradient(180deg, #ff7fe8, var(--neon-magenta));
+  box-shadow:
+    0 0 18px rgba(255, 47, 208, 0.75),
+    0 6px 0 #a3157e;
+  color: #fff3d6;
+}
+
+.spin-button:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow:
+    0 0 14px rgba(255, 215, 106, 0.65),
+    0 2px 0 #8a5c17;
+}
+
+.spin-button:disabled {
+  cursor: not-allowed;
+  background: linear-gradient(180deg, #5a5a5a, #333);
+  color: #9a9a9a;
+  box-shadow: 0 4px 0 #1c1c1c;
+  transform: translateY(2px);
+}
+
+/* PRIZE OUT 패널 */
+
+.cabinet-prize-panel {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.6vw, 14px);
+  padding: clamp(6px, 1.2vh, 10px) clamp(12px, 2.4vw, 20px);
+  background: var(--screen-black);
+  border: 1px solid rgba(255, 215, 106, 0.25);
+  border-radius: 999px;
+}
+
+.cabinet-prize-slot {
+  width: clamp(28px, 5vw, 44px);
+  height: clamp(6px, 1vh, 10px);
+  background: #000;
+  border-radius: 4px;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.9);
+}
+
+.cabinet-prize-label {
+  font-size: clamp(0.6rem, 1.3vw, 0.8rem);
+  letter-spacing: 0.12em;
+  color: var(--gold-dark);
+}
+
+/* ============================================================
+   레버
+   ============================================================ */
+
+.slot-lever {
+  appearance: none;
+  position: relative;
+  flex: 0 0 clamp(58px, 9vw, 100px);
+  align-self: stretch;
+  cursor: pointer;
+  padding: 0;
+  background: linear-gradient(180deg, #3a0410, #1a0208);
+  border: 3px solid var(--gold-dark);
+  border-radius: 16px;
+  overflow: visible;
+  touch-action: manipulation;
+}
+
+.slot-lever:disabled {
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+/* 고정된 레일/받침 */
+
+.lever-mount {
+  position: absolute;
+  top: 10%;
+  bottom: 14%;
+  left: 50%;
+  width: clamp(6px, 1vw, 10px);
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #666, #111);
+  border-radius: 6px;
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.8);
+}
+
+.lever-mount::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -8%;
+  transform: translateX(-50%);
+  width: clamp(34px, 6vw, 54px);
+  height: clamp(14px, 2.2vw, 20px);
+  background: linear-gradient(180deg, #d69a2e, #7a5013);
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* 움직이는 레버 팔: 손잡이(knob) + 막대(rod) */
+
+.lever-arm {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  transform: translate(-50%, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.lever-arm.lever-arm-pull {
+  animation: lever-pull 550ms cubic-bezier(0.32, 0.6, 0.3, 1.35);
+}
+
+@keyframes lever-pull {
+  0% {
+    transform: translate(-50%, 0);
+  }
+  45% {
+    transform: translate(-50%, clamp(46px, 10vmin, 96px));
+  }
+  100% {
+    transform: translate(-50%, 0);
+  }
+}
+
+.lever-knob {
+  width: clamp(28px, 5vw, 44px);
+  height: clamp(28px, 5vw, 44px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff7373, #b8102a 70%);
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 10px rgba(255, 60, 60, 0.7), inset 0 -3px 6px rgba(0, 0, 0, 0.4);
+}
+
+.lever-rod {
+  width: clamp(6px, 1vw, 10px);
+  height: clamp(44px, 8vmin, 88px);
+  margin-top: -4px;
+  background: linear-gradient(180deg, #ddd, #888);
+  border-radius: 4px;
+}
+
+/* ============================================================
+   결과 표시
+   ============================================================ */
+
+.result-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  z-index: 5;
+  animation: result-fade-in 0.2s ease-out;
+  background: rgba(5, 4, 8, 0.55);
+}
+
+.result-overlay-lose {
+  background: rgba(5, 4, 8, 0.25);
+}
+
+.result-overlay-text {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(1.8rem, 6vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-main);
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
+  animation: result-pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1.2);
+}
+
+.result-overlay-jackpot .result-overlay-text {
+  color: var(--gold);
+  text-shadow:
+    0 0 10px rgba(255, 215, 106, 0.95),
+    0 0 28px rgba(255, 41, 87, 0.65);
+  animation:
+    result-pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1.2),
+    flash-text 0.5s ease-in-out 0.35s 3;
+}
+
+.result-overlay-win .result-overlay-text {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.85);
+}
+
+.result-overlay-bonus .result-overlay-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(2px, 0.6vh, 6px);
+  color: var(--neon-magenta);
+  text-shadow: 0 0 8px rgba(255, 47, 208, 0.8);
+  font-size: clamp(1.4rem, 4.6vw, 2.4rem);
+}
+
+.result-overlay-subtext {
+  font-size: clamp(0.95rem, 3.2vw, 1.5rem);
+  color: var(--gold);
+  text-shadow: 0 0 8px rgba(255, 215, 106, 0.85);
+  animation: flash-text 0.6s ease-in-out infinite;
+}
+
+.result-overlay-lose .result-overlay-text {
+  color: #c9c9d0;
+  font-size: clamp(1.2rem, 3.8vw, 2rem);
+  text-shadow: none;
+}
+
+@keyframes result-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes result-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes flash-text {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* ============================================================
+   컨페티
+   ============================================================ */
+
+.confetti-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -10%;
+  width: 7px;
+  height: 12px;
+  opacity: 0.9;
+  animation-name: confetti-fall;
+  animation-timing-function: ease-in;
+  animation-fill-mode: forwards;
+}
+
+.confetti-jackpot .confetti-piece {
+  width: 9px;
+  height: 15px;
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translate(0, -10%) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--drift), 340%) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* ============================================================
+   반응형: 태블릿 / 좁은 화면
+   ============================================================ */
+
+@media (max-width: 720px) {
+  .slot-cabinet-frame {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .slot-lever {
+    flex: 0 0 clamp(70px, 16vw, 110px);
+    width: min(70%, 260px);
+    align-self: center;
+  }
+
+  .lever-arm {
+    left: 12%;
+    top: 50%;
+    transform: translate(0, -50%) rotate(-90deg);
+  }
+
+  .lever-arm.lever-arm-pull {
+    animation: lever-pull-horizontal 550ms cubic-bezier(0.32, 0.6, 0.3, 1.35);
+  }
+
+  @keyframes lever-pull-horizontal {
+    0% {
+      transform: translate(0, -50%) rotate(-90deg);
+    }
+    45% {
+      transform: translate(clamp(40px, 20vmin, 90px), -50%) rotate(-90deg);
+    }
+    100% {
+      transform: translate(0, -50%) rotate(-90deg);
+    }
+  }
+
+  .lever-mount {
+    top: 50%;
+    left: 10%;
+    right: 14%;
+    bottom: auto;
+    width: auto;
+    height: clamp(6px, 1.4vh, 10px);
+    transform: translateY(-50%);
+  }
+
+  .lever-mount::after {
+    left: auto;
+    right: 6%;
+    bottom: 50%;
+    transform: translateY(50%);
+  }
 }
