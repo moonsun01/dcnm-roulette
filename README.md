@@ -1,36 +1,107 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DC&M Lucky Slot
 
-## Getting Started
+대학교 컴퓨터공학부 학술동아리 DC&M의 동아리 박람회용 미니게임.
 
-First, run the development server:
+참가자가 MACHINE 또는 HUMAN 모드 중 하나를 선택하는 게임이다.
+
+## Game Modes
+
+### MACHINE
+
+컴퓨터 슬롯머신 게임.
+
+3개의 슬롯 릴을 돌려 결과를 확인한다.
+
+### HUMAN
+
+DC&M 부원이 직접 게임을 진행하는 HUMAN MODE.
+
+화면 안내에 따라 주변 DC&M 부원에게 요청하면 된다.
+
+---
+
+## Slot Machine Rules
+
+* 💻 💻 💻 → `JACKPOT!`
+
+  * 간식 3개
+* 같은 과일 3개 → `WIN!`
+
+  * 간식 1개
+* 같은 심볼 2개 → `BONUS! / FREE SPIN!`
+
+  * 한 번 더 플레이
+* 나머지 → `TRY AGAIN!`
+
+확률:
+
+* JACKPOT: 2%
+* WIN: 18%
+* BONUS: 20%
+* TRY AGAIN: 60%
+
+## Symbols
+
+* 💻 Computer
+* 🍒 Cherry
+* 🍋 Lemon
+* 🍉 Watermelon
+* 🍇 Grape
+* 🍊 Orange
+
+---
+
+## Tech Stack
+
+* Next.js
+* React
+* TypeScript
+* CSS
+
+---
+
+## Run Locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+접속 주소:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```text
+http://localhost:3001
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## Offline Usage
 
-To learn more about Next.js, take a look at the following resources:
+이 게임은 동아리 박람회 현장에서 인터넷 없이 사용할 수 있다.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+행사 전 (인터넷 되는 곳에서):
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm install
+npm run build
+```
 
-## Deploy on Vercel
+행사 당일:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm start
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+브라우저:
+
+```text
+http://localhost:3001
+```
+
+외부 API, CDN, 웹폰트, 외부 이미지에 의존하지 않으므로 빌드 이후에는 인터넷 연결 없이 그대로 실행된다.
+
+---
+
+## Deployment
+
+Vercel을 통해 웹으로도 배포 가능한 프로젝트다.
